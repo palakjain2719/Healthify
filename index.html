@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthifyYou — Your AI Health Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <script src="https://unpkg.com/motion@11.11.13/dist/motion.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        @import "tailwindcss";
+
+        @theme {
+            --font-sans: "Inter", sans-serif;
+            --color-primary: #00C853;
+            --color-lime: #BFFF00;
+            --color-navy: #0A0A1A;
+            --color-glass: rgba(255, 255, 255, 0.05);
+            --color-glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background-color: #0A0A1A;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .glass {
+            background: var(--color-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--color-glass-border);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 32px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-4px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00C853, #BFFF00);
+            color: #0A0A1A;
+            font-weight: 800;
+            border-radius: 9999px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 20px rgba(0, 200, 83, 0.4);
+            transform: scale(1.02);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #00C853, #BFFF00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .scroll-reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0A0A1A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .onboarding-step {
+            display: none;
+        }
+        .onboarding-step.active {
+            display: flex;
+        }
+
+        /* Phase Specific Glows */
+        .phase-menstrual { box-shadow: 0 0 30px rgba(232, 165, 181, 0.15); border-color: rgba(232, 165, 181, 0.3) !important; }
+        .phase-follicular { box-shadow: 0 0 30px rgba(165, 212, 184, 0.15); border-color: rgba(165, 212, 184, 0.3) !important; }
+        .phase-ovulatory { box-shadow: 0 0 30px rgba(249, 213, 110, 0.15); border-color: rgba(249, 213, 110, 0.3) !important; }
+        .phase-luteal { box-shadow: 0 0 30px rgba(200, 165, 212, 0.15); border-color: rgba(200, 165, 212, 0.3) !important; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Landing Page View -->
+    <div id="view-landing" class="relative">
+        <!-- Nav -->
+        <nav class="fixed top-0 w-full z-50 glass py-4 px-6 md:px-12 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center rotate-12">
+                    <i data-lucide="zap" class="text-navy w-6 h-6"></i>
+                </div>
+                <span class="text-2xl font-black tracking-tighter">HealthifyYou</span>
+            </div>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#features" class="font-bold text-sm hover:text-primary transition-colors">Features</a>
+                <a href="#how" class="font-bold text-sm hover:text-primary transition-colors">How it Works</a>
+                <a href="#pricing" class="font-bold text-sm hover:text-primary transition-colors">Pricing</a>
+                <button onclick="showView('auth')" class="btn-primary px-8 py-3 text-sm">Get Started</button>
+            </div>
+        </nav>
+
+        <!-- Hero -->
+        <section class="min-h-screen flex flex-col justify-center items-center text-center px-6 pt-20 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(0,200,83,0.1),transparent_50%)]"></div>
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-white/10 text-primary text-xs font-black uppercase tracking-widest mb-8">
+                <span class="w-2 h-2 bg-primary rounded-full animate-pulse"></span>
+                Next-Gen Health Ecosystem
+            </div>
+            <h1 class="text-6xl md:text-8xl font-black leading-[0.9] tracking-tighter mb-8 max-w-4xl">
+                Your AI-Powered <br>
+                <span class="text-gradient">Health Companion.</span>
+            </h1>
+            <p class="text-xl text-white/50 max-w-2xl leading-relaxed mb-12">
+                The only wellness hub that tracks your cycles, syncs your nutrition, and optimizes your workouts using advanced bio-rhythm intelligence.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button onclick="showView('auth')" class="btn-primary px-12 py-5 text-xl flex items-center gap-3">
+                    Start Your Evolution <i data-lucide="arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Rest of Landing Page (Summarized for brevity) -->
+        <section id="features" class="py-24 px-6 md:px-12">
+            <div class="max-w-7xl mx-auto grid md:grid-cols-3 gap-8">
+                <div class="glass-card p-10 scroll-reveal">
+                    <i data-lucide="calendar" class="text-primary w-12 h-12 mb-6"></i>
+                    <h3 class="text-2xl font-black mb-4">Cycle Syncing</h3>
+                    <p class="text-white/40 leading-relaxed">Optimize your lifestyle based on your unique hormonal phases for peak mental and physical clarity.</p>
+                </div>
+                <div class="glass-card p-10 scroll-reveal">
+                    <i data-lucide="zap" class="text-lime w-12 h-12 mb-6"></i>
+                    <h3 class="text-2xl font-black mb-4">AI Workout Assistant</h3>
+                    <p class="text-white/40 leading-relaxed">Dynamic training plans that adapt to your energy levels, recovery status, and fitness goals.</p>
+                </div>
+                <div class="glass-card p-10 scroll-reveal">
+                    <i data-lucide="apple" class="text-primary w-12 h-12 mb-6"></i>
+                    <h3 class="text-2xl font-black mb-4">Smart Nutrition AI</h3>
+                    <p class="text-white/40 leading-relaxed">Personalized meal plans and calorie tracking tailored to your specific metabolic needs.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Auth View -->
+    <div id="view-auth" class="hidden min-h-screen flex items-center justify-center p-6 bg-[radial-gradient(circle_at_0%_0%,#1A1A2E_0%,#0A0A1A_100%)]">
+        <div class="glass-card w-full max-w-md p-10 text-center relative overflow-hidden">
+            <div class="absolute -top-20 -left-20 w-40 h-40 bg-primary/20 rounded-full blur-3xl"></div>
+            <div class="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-6 rotate-12">
+                <i data-lucide="user" class="text-navy w-8 h-8"></i>
+            </div>
+            <h2 class="text-3xl font-black mb-2">Welcome to your future.</h2>
+            <p class="text-white/40 mb-10">Select your preferred login to continue.</p>
+            <div class="space-y-4">
+                <button onclick="handleLogin('google')" class="w-full glass py-4 rounded-2xl flex items-center justify-center gap-3 font-bold hover:bg-white/10 transition-all">
+                    <img src="https://www.google.com/favicon.ico" class="w-5 h-5"> Sign in with Google
+                </button>
+                <button onclick="handleLogin('guest')" class="w-full btn-primary py-4 rounded-2xl font-black">Continue as Guest</button>
+            </div>
+            <p class="mt-8 text-xs text-white/20 font-medium">By continuing, you agree to our terms of service.</p>
+        </div>
+    </div>
+
+    <!-- Onboarding View -->
+    <div id="view-onboarding" class="hidden min-h-screen p-6 flex flex-col items-center justify-center">
+        <div class="w-full max-w-2xl">
+            <!-- Progress -->
+            <div class="w-full h-1.5 bg-white/5 rounded-full mb-12 overflow-hidden">
+                <div id="ob-progress" class="h-full bg-primary transition-all duration-500" style="width: 25%"></div>
+            </div>
+
+            <!-- Steps -->
+            <div id="ob-step-1" class="onboarding-step active flex flex-col gap-8">
+                <h2 class="text-4xl font-black tracking-tight">First, the basics.</h2>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <input type="text" id="ob-name" placeholder="Full Name" class="glass p-5 rounded-2xl border-none font-bold placeholder:text-white/20">
+                    <input type="date" id="ob-dob" class="glass p-5 rounded-2xl border-none font-bold text-white/50">
+                </div>
+                <div class="flex gap-4">
+                    <button onclick="selectGender('Male')" class="gender-btn flex-1 glass py-10 rounded-[32px] flex flex-col items-center gap-4 transition-all hover:bg-white/10">
+                        <i data-lucide="user" class="w-8 h-8 text-blue-400"></i>
+                        <span class="font-black">Male</span>
+                    </button>
+                    <button onclick="selectGender('Female')" class="gender-btn flex-1 glass py-10 rounded-[32px] flex flex-col items-center gap-4 transition-all hover:bg-white/10">
+                        <i data-lucide="user" class="w-8 h-8 text-pink-400"></i>
+                        <span class="font-black">Female</span>
+                    </button>
+                    <button onclick="selectGender('Other')" class="gender-btn flex-1 glass py-10 rounded-[32px] flex flex-col items-center gap-4 transition-all hover:bg-white/10">
+                        <i data-lucide="user" class="w-8 h-8 text-green-400"></i>
+                        <span class="font-black">Other</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="ob-step-2" class="onboarding-step flex flex-col gap-8">
+                <h2 class="text-4xl font-black tracking-tight">Your Body Metrics.</h2>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="flex flex-col gap-4">
+                        <label class="text-xs font-black uppercase tracking-widest text-white/40">Weight (kg)</label>
+                        <input type="number" id="ob-weight" value="70" class="glass p-6 rounded-2xl text-2xl font-black border-none">
+                    </div>
+                    <div class="flex flex-col gap-4">
+                        <label class="text-xs font-black uppercase tracking-widest text-white/40">Height (cm)</label>
+                        <input type="number" id="ob-height" value="175" class="glass p-6 rounded-2xl text-2xl font-black border-none">
+                    </div>
+                </div>
+                <div id="bmi-card" class="glass-card p-10 flex items-center justify-between border-primary/20 bg-primary/5">
+                    <div>
+                        <p class="text-xs font-black uppercase tracking-widest text-primary mb-2">Calculated BMI</p>
+                        <h3 id="bmi-val" class="text-5xl font-black">22.8</h3>
+                    </div>
+                    <div id="bmi-status" class="bg-primary text-navy px-6 py-2 rounded-full font-black text-sm uppercase">Normal</div>
+                </div>
+            </div>
+
+            <div id="ob-step-3" class="onboarding-step flex flex-col gap-8">
+                <h2 class="text-4xl font-black tracking-tight">What's the goal?</h2>
+                <div class="grid md:grid-cols-2 gap-4">
+                    ${['Lose Weight', 'Build Muscle', 'Stay Fit', 'Manage PCOS'].map(g => `
+                        <button onclick="selectGoal('${g}')" class="goal-btn glass p-8 rounded-3xl text-left font-black text-xl transition-all hover:bg-primary/10 hover:border-primary/50">
+                            ${g}
+                        </button>
+                    `).join('')}
+                </div>
+            </div>
+
+            <div id="ob-step-4" class="onboarding-step flex flex-col gap-8">
+                <h2 class="text-4xl font-black tracking-tight">Lifestyle Check.</h2>
+                <div class="space-y-8">
+                    <div class="flex flex-col gap-4">
+                        <label class="text-sm font-bold">How active are you?</label>
+                        <div class="flex gap-2 flex-wrap">
+                            ${['Sedentary', 'Lightly Active', 'Moderate', 'Very Active'].map(a => `<button onclick="this.className='glass px-6 py-3 rounded-full bg-primary text-navy font-bold'" class="glass px-6 py-3 rounded-full font-bold">${a}</button>`).join('')}
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-4">
+                        <label class="text-sm font-bold">Daily Water Goal (Liters)</label>
+                        <input type="range" min="1" max="5" step="0.5" value="2.5" class="w-full accent-primary" oninput="this.nextElementSibling.innerText=this.value+'L'">
+                        <span class="text-xl font-black">2.5L</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="mt-12 flex justify-between items-center">
+                <button onclick="prevStep()" id="btn-prev" class="text-white/40 font-bold hover:text-white transition-colors invisible">Back</button>
+                <button onclick="nextStep()" id="btn-next" class="btn-primary px-12 py-4 text-lg">Next Step</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Shell View -->
+    <div id="view-app" class="hidden min-h-screen flex bg-navy">
+        <!-- Sidebar -->
+        <aside class="fixed md:relative bottom-0 left-0 w-full md:w-80 glass md:min-h-screen md:p-8 flex md:flex-col items-center md:items-start justify-around md:justify-start gap-8 z-50 border-t md:border-t-0 md:border-r border-white/5">
+            <div class="hidden md:flex items-center gap-3 mb-10 decoration-primary decoration-4 underline-offset-8">
+                <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                    <i data-lucide="zap" class="text-navy w-5 h-5"></i>
+                </div>
+                <span class="text-xl font-black tracking-tighter">HealthifyYou</span>
+            </div>
+            
+            <nav class="flex md:flex-col w-full gap-2 px-2 md:px-0">
+                <button onclick="switchTab('dashboard')" class="tab-btn flex-1 md:flex-initial flex flex-col md:flex-row items-center gap-4 p-4 rounded-2xl transition-all text-primary bg-primary/10">
+                    <i data-lucide="layout-grid" class="w-6 h-6"></i>
+                    <span class="hidden md:block font-bold">Dashboard</span>
+                </button>
+                <button onclick="switchTab('wellness')" class="tab-btn flex-1 md:flex-initial flex flex-col md:flex-row items-center gap-4 p-4 rounded-2xl transition-all text-white/40 hover:text-white">
+                    <i data-lucide="sparkles" class="w-6 h-6"></i>
+                    <span class="hidden md:block font-bold">Wellness Sync</span>
+                </button>
+                <button onclick="switchTab('workouts')" class="tab-btn flex-1 md:flex-initial flex flex-col md:flex-row items-center gap-4 p-4 rounded-2xl transition-all text-white/40 hover:text-white">
+                    <i data-lucide="dumbbell" class="w-6 h-6"></i>
+                    <span class="hidden md:block font-bold">Workouts</span>
+                </button>
+                <button onclick="switchTab('meals')" class="tab-btn flex-1 md:flex-initial flex flex-col md:flex-row items-center gap-4 p-4 rounded-2xl transition-all text-white/40 hover:text-white">
+                    <i data-lucide="apple" class="w-6 h-6"></i>
+                    <span class="hidden md:block font-bold">Meals</span>
+                </button>
+                <button onclick="switchTab('coach')" class="tab-btn flex-1 md:flex-initial flex flex-col md:flex-row items-center gap-4 p-4 rounded-2xl transition-all text-white/40 hover:text-white">
+                    <i data-lucide="message-square" class="w-6 h-6"></i>
+                    <span class="hidden md:block font-bold">AI Coach</span>
+                </button>
+                <button onclick="switchTab('profile')" class="tab-btn flex-1 md:flex-initial flex flex-col md:flex-row items-center gap-4 p-4 rounded-2xl transition-all text-white/40 hover:text-white">
+                    <i data-lucide="user" class="w-6 h-6"></i>
+                    <span class="hidden md:block font-bold">Profile</span>
+                </button>
+            </nav>
+
+            <div class="hidden md:block mt-auto p-6 glass-card border-primary/20">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                        <i data-lucide="crown" class="text-primary w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-black uppercase tracking-widest text-primary">Pro Member</p>
+                        <p class="text-xs text-white/40">Expires in 22 days</p>
+                    </div>
+                </div>
+                <button class="w-full btn-primary py-3 text-xs">Renew Early</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="app-content" class="flex-1 p-8 pb-32 md:pb-8 overflow-y-auto max-h-screen">
+            
+            <!-- Dashboard Tab -->
+            <div id="tab-dashboard" class="tab-content active">
+                <header class="flex justify-between items-center mb-10">
+                    <div>
+                        <h1 class="text-4xl font-black mb-2">Hello, <span id="user-display-name">Alex</span>!</h1>
+                        <p class="text-white/40 font-medium">Here's your bio-status for today.</p>
+                    </div>
+                    <div class="flex gap-4">
+                        <button class="w-12 h-12 glass rounded-2xl flex items-center justify-center">
+                            <i data-lucide="bell" class="w-6 h-6"></i>
+                        </button>
+                        <img id="user-avatar" src="https://picsum.photos/seed/alex/100/100" class="w-12 h-12 rounded-2xl border-2 border-primary" referrerPolicy="no-referrer">
+                    </div>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Activity Card -->
+                    <div class="glass-card p-8 md:col-span-2 relative overflow-hidden group">
+                        <div class="absolute -top-10 -right-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl transition-all group-hover:scale-150"></div>
+                        <h3 class="text-xl font-black mb-8 flex items-center gap-3">
+                            <i data-lucide="activity" class="text-primary"></i> Today's Performance
+                        </h3>
+                        <canvas id="activityChart" class="w-full h-64"></canvas>
+                    </div>
+
+                    <!-- Metrics -->
+                    <div class="flex flex-col gap-6">
+                        <div class="glass-card p-6 flex items-center justify-between">
+                            <div class="w-12 h-12 bg-blue-500/20 rounded-2xl flex items-center justify-center">
+                                <i data-lucide="droplets" class="text-blue-500"></i>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs font-black uppercase tracking-widest text-white/40 mb-1">Hydration</p>
+                                <p class="text-2xl font-black">1.8 / <span class="text-primary">2.5L</span></p>
+                            </div>
+                        </div>
+                        <div class="glass-card p-6 flex items-center justify-between">
+                            <div class="w-12 h-12 bg-orange-500/20 rounded-2xl flex items-center justify-center">
+                                <i data-lucide="flame" class="text-orange-500"></i>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs font-black uppercase tracking-widest text-white/40 mb-1">Energy Burned</p>
+                                <p class="text-2xl font-black">1,240 <span class="text-primary">kcal</span></p>
+                            </div>
+                        </div>
+                        <div class="glass-card p-8 bg-gradient-to-br from-primary/10 to-transparent">
+                            <p class="text-xs font-black uppercase tracking-widest text-primary mb-4">Wellness Tip</p>
+                            <p class="font-bold leading-relaxed mb-6">Your heart rate variability is high today. Great time for a heavy lifting session!</p>
+                            <button onclick="switchTab('workouts')" class="text-primary text-xs font-black uppercase tracking-widest flex items-center gap-2">
+                                Start Training <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wellness Sync Tab (CycleSync Integration) -->
+            <div id="tab-wellness" class="tab-content">
+                <h1 class="text-4xl font-black mb-10">Wellness Sync</h1>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Phase Card -->
+                    <div id="phase-hero" class="glass-card p-10 flex flex-col gap-6 relative overflow-hidden transition-all duration-500">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div id="phase-tag" class="inline-block px-4 py-1 rounded-full bg-white/10 text-xs font-black uppercase tracking-widest mb-4">Loading...</div>
+                                <h2 id="phase-title" class="text-4xl font-black">Luteal Phase</h2>
+                                <p id="phase-day" class="text-white/40 font-bold">Day 22 of 30</p>
+                            </div>
+                            <div class="relative w-24 h-24">
+                                <svg class="w-full h-full rotate-[-90deg]">
+                                    <circle cx="48" cy="48" r="40" stroke="currentColor" stroke-width="8" fill="transparent" class="text-white/5"></circle>
+                                    <circle id="phase-progress-circle" cx="48" cy="48" r="40" stroke="currentColor" stroke-width="8" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="0" stroke-linecap="round" class="text-primary transition-all duration-1000"></circle>
+                                </svg>
+                                <div id="phase-percent" class="absolute inset-0 flex items-center justify-center font-black text-sm">0%</div>
+                            </div>
+                        </div>
+                        <p id="phase-advice" class="text-lg font-medium leading-relaxed italic opacity-80">"Magnesium is your friend today. Focus on restorative flow."</p>
+                    </div>
+
+                    <!-- Daily Insights -->
+                    <div class="glass-card p-10 bg-gradient-to-br from-lime/5 to-transparent">
+                        <h3 class="text-xl font-black mb-6 flex items-center gap-3">
+                            <i data-lucide="brain-circuit" class="text-lime"></i> AI Bio-Insights
+                        </h3>
+                        <div class="space-y-6">
+                            <div class="flex gap-4">
+                                <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+                                    <i data-lucide="check" class="text-primary w-5 h-5"></i>
+                                </div>
+                                <p class="text-sm font-medium leading-relaxed">Your progesterone levels are peaking. You might feel more introverted today — prioritize personal space.</p>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="w-10 h-10 rounded-full bg-lime/20 flex items-center justify-center flex-shrink-0">
+                                    <i data-lucide="alert-circle" class="text-lime w-5 h-5"></i>
+                                </div>
+                                <p class="text-sm font-medium leading-relaxed">PCOS Alert: Cravings might spike tonight. Have some protein-rich snacks ready like almonds or greek yogurt.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cycle Sync Planner -->
+                    <div class="glass-card p-8 md:col-span-2">
+                         <div class="flex items-center justify-between mb-8">
+                             <h3 class="text-xl font-black">Cycle Sync Planner</h3>
+                             <button onclick="openSymptomLogger()" class="btn-primary px-6 py-2 text-xs">Log Symptoms</button>
+                         </div>
+                         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                             <div class="p-6 glass rounded-3xl">
+                                 <p class="text-[10px] font-black uppercase text-primary mb-2">Eat for Phase</p>
+                                 <h4 id="wells-eat" class="text-lg font-bold mb-4">Pumpkin Seeds & Salads</h4>
+                                 <p class="text-xs text-white/40 leading-relaxed">Helps regulate blood sugar and supports hormone clearance.</p>
+                             </div>
+                             <div class="p-6 glass rounded-3xl">
+                                 <p class="text-[10px] font-black uppercase text-lime mb-2">Move for Phase</p>
+                                 <h4 id="wells-move" class="text-lg font-bold mb-4">Restorative Yoga</h4>
+                                 <p class="text-xs text-white/40 leading-relaxed">Low-impact movements to manage cortisol levels effectively.</p>
+                             </div>
+                             <div class="p-6 glass rounded-3xl">
+                                 <p class="text-[10px] font-black uppercase text-blue-400 mb-2">Rest for Phase</p>
+                                 <h4 class="text-lg font-bold mb-4">Sleep +1 Hour</h4>
+                                 <p class="text-xs text-white/40 leading-relaxed">Your body requires more recovery time during this transition.</p>
+                             </div>
+                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Placeholder Tabs -->
+            <div id="tab-workouts" class="tab-content">
+                <h1 class="text-4xl font-black">Workout Lab</h1>
+                <p class="mt-4 text-white/40 font-bold">Training features are coming soon...</p>
+            </div>
+            <div id="tab-meals" class="tab-content">
+                <h1 class="text-4xl font-black">Nutrition Matrix</h1>
+                <p class="mt-4 text-white/40 font-bold">Meal tracking features are coming soon...</p>
+            </div>
+            <div id="tab-coach" class="tab-content">
+                <h1 class="text-4xl font-black">AI Coach</h1>
+                <p class="mt-4 text-white/40 font-bold">AI Coaching interface is loading...</p>
+            </div>
+            <div id="tab-profile" class="tab-content">
+                <div class="max-w-xl mx-auto text-center">
+                    <img id="profile-img" src="" class="w-32 h-32 rounded-[40px] border-4 border-primary mx-auto mb-6" referrerPolicy="no-referrer">
+                    <h2 id="profile-name" class="text-3xl font-black mb-2">User Name</h2>
+                    <p id="profile-email" class="text-white/40 font-bold mb-10">user@example.com</p>
+                    <button onclick="handleLogout()" class="w-full glass py-5 rounded-3xl text-red-500 font-black hover:bg-red-500/10 transition-all">Log Out from Session</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Symptom Logger Modal -->
+    <div id="modal-logger" class="fixed inset-0 z-[100] bg-navy/80 backdrop-blur-sm hidden flex items-center justify-center p-6">
+        <div class="glass-card w-full max-w-lg p-10 relative">
+            <button onclick="document.getElementById('modal-logger').classList.add('hidden')" class="absolute top-6 right-6 text-white/20 hover:text-white">
+                <i data-lucide="x"></i>
+            </button>
+            <h3 class="text-2xl font-black mb-8">Daily Check-In</h3>
+            <div class="space-y-6">
+                <div>
+                    <label class="text-xs font-black uppercase text-white/40">Mood Check</label>
+                    <div class="flex gap-2 flex-wrap mt-2">
+                        ${['Calm', 'Anxious', 'Irritable', 'Bloated', 'Energetic'].map(m => `<button onclick="this.classList.toggle('text-navy'); this.classList.toggle('bg-primary')" class="glass px-4 py-2 rounded-xl text-sm font-bold">${m}</button>`).join('')}
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-black uppercase text-white/40">Stress Level (1-5)</label>
+                    <input type="range" min="1" max="5" class="w-full accent-lime mt-2">
+                </div>
+                <button onclick="document.getElementById('modal-logger').classList.add('hidden')" class="btn-primary w-full py-4 rounded-2xl">Save Insights</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Init Lucide
+        lucide.createIcons();
+
+        // --- State ---
+        let state = JSON.parse(localStorage.getItem('healthify_v2')) || {
+            user: null,
+            onboarded: false,
+            onboardingStep: 1,
+            currentTab: 'dashboard'
+        };
+
+        const PHASE_DATA = {
+            Menstrual: { color: "#E8A5B5", advice: "Rest is productive. Your body is clearing out. Focus on iron-rich foods.", move: "Rest / Slow Walk", eat: "Beetroot Soup & Dal" },
+            Follicular: { color: "#A5D4B8", advice: "Energy is rising. Great time for new creative project starts.", move: "Strength / Cardio", eat: "Sprouted Salads & Protein" },
+            Ovulatory: { color: "#F9D56E", advice: "Communication and confidence at its peak. You are blooming.", move: "HIIT / Dance", eat: "Berries & Raw Veggies" },
+            Luteal: { color: "#C8A5D4", advice: "Slow down. Magnesium is your friend now. Calm your cravings.", move: "Strength / Stretch", eat: "Moong Dal & Ragi Roti" }
+        };
+
+        // --- Initial Load ---
+        window.addEventListener('DOMContentLoaded', () => {
+            if (state.user) {
+                if (state.onboarded) {
+                    showView('app');
+                } else {
+                    showView('onboarding');
+                }
+            } else {
+                showView('landing');
+            }
+            initScrollReveal();
+        });
+
+        // --- View Logic ---
+        function showView(viewId) {
+            document.querySelectorAll('[id^="view-"]').forEach(v => v.classList.add('hidden'));
+            document.getElementById('view-' + viewId).classList.remove('hidden');
+            if (viewId === 'app') {
+                updateUserUI();
+                updateWellnessUI();
+                initCharts();
+            }
+        }
+
+        function switchTab(tabId) {
+            state.currentTab = tabId;
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+            
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('bg-primary/10', 'text-primary');
+                b.classList.add('text-white/40');
+            });
+            
+            const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.innerHTML.includes(tabId.charAt(0).toUpperCase() + tabId.slice(1)) || b.innerHTML.includes('Wellness'));
+            if (activeBtn) {
+                activeBtn.classList.add('bg-primary/10', 'text-primary');
+                activeBtn.classList.remove('text-white/40');
+            }
+            lucide.createIcons();
+        }
+
+        // --- Auth Hub ---
+        function handleLogin(type) {
+            const mockUser = {
+                name: type === 'google' ? 'Maya Kumar' : 'Guest User',
+                email: type === 'google' ? 'maya.health@gmail.com' : 'guest@healthify.you',
+                avatar: `https://picsum.photos/seed/${type}/400/400`,
+                lastPeriod: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                cycleLength: 30
+            };
+            state.user = mockUser;
+            saveState();
+            showView('onboarding');
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('healthify_v2');
+            window.location.reload();
+        }
+
+        // --- Onboarding Hub ---
+        function nextStep() {
+            if (state.onboardingStep < 4) {
+                state.onboardingStep++;
+                updateOnboardingUI();
+            } else {
+                state.onboarded = true;
+                saveState();
+                showView('app');
+            }
+        }
+
+        function prevStep() {
+            if (state.onboardingStep > 1) {
+                state.onboardingStep--;
+                updateOnboardingUI();
+            }
+        }
+
+        function updateOnboardingUI() {
+            document.querySelectorAll('.onboarding-step').forEach(s => s.classList.remove('active'));
+            document.getElementById('ob-step-' + state.onboardingStep).classList.add('active');
+            
+            const progress = (state.onboardingStep / 4) * 100;
+            document.getElementById('ob-progress').style.width = progress + '%';
+            
+            const prevBtn = document.getElementById('btn-prev');
+            prevBtn.style.visibility = state.onboardingStep === 1 ? 'hidden' : 'visible';
+            
+            const nextBtn = document.getElementById('btn-next');
+            nextBtn.innerText = state.onboardingStep === 4 ? 'Launch Hub' : 'Next Step';
+            
+            if (state.onboardingStep === 2) calcBMI();
+        }
+
+        function selectGender(g) {
+            document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('border-primary', 'bg-primary/10'));
+            const btn = Array.from(document.querySelectorAll('.gender-btn')).find(b => b.innerText.includes(g));
+            if(btn) btn.classList.add('border-primary', 'bg-primary/10');
+        }
+
+        function calcBMI() {
+            const w = parseFloat(document.getElementById('ob-weight').value);
+            const h = parseFloat(document.getElementById('ob-height').value) / 100;
+            if (w && h) {
+                const bmi = (w / (h * h)).toFixed(1);
+                document.getElementById('bmi-val').innerText = bmi;
+            }
+        }
+
+        // --- App Hub ---
+        function updateUserUI() {
+            document.getElementById('user-display-name').innerText = state.user.name;
+            document.getElementById('user-avatar').src = state.user.avatar;
+            document.getElementById('profile-img').src = state.user.avatar;
+            document.getElementById('profile-name').innerText = state.user.name;
+            document.getElementById('profile-email').innerText = state.user.email;
+        }
+
+        function updateWellnessUI() {
+            // Logic ported from CycleSync
+            const today = new Date();
+            const lastPeriod = new Date(state.user.lastPeriod);
+            const diffDays = Math.ceil(Math.abs(today - lastPeriod) / (1000 * 60 * 60 * 24));
+            
+            let phase = "Luteal";
+            if (diffDays <= 5) phase = "Menstrual";
+            else if (diffDays <= 13) phase = "Follicular";
+            else if (diffDays <= 16) phase = "Ovulatory";
+            
+            const data = PHASE_DATA[phase];
+            const hero = document.getElementById('phase-hero');
+            hero.style.backgroundColor = data.color + '15';
+            hero.className = `glass-card p-10 flex flex-col gap-6 relative overflow-hidden transition-all duration-500 phase-${phase.toLowerCase()}`;
+            
+            document.getElementById('phase-tag').innerText = phase + " Phase";
+            document.getElementById('phase-title').innerText = phase + " Stage";
+            document.getElementById('phase-day').innerText = `Day ${diffDays} of ${state.user.cycleLength}`;
+            document.getElementById('phase-advice').innerText = `"${data.advice}"`;
+            
+            document.getElementById('wells-eat').innerText = data.eat;
+            document.getElementById('wells-move').innerText = data.move;
+
+            const progress = (diffDays / state.user.cycleLength) * 100;
+            document.getElementById('phase-percent').innerText = Math.round(progress) + '%';
+            
+            const circle = document.getElementById('phase-progress-circle');
+            const offset = 251.2 - (251.2 * progress / 100);
+            circle.style.strokeDashoffset = offset;
+            circle.style.color = data.color;
+        }
+
+        function initCharts() {
+            const ctx = document.getElementById('activityChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['6am', '9am', '12pm', '3pm', '6pm', '9pm', '12am'],
+                    datasets: [{
+                        label: 'Metabolic Activity',
+                        data: [100, 300, 800, 600, 900, 400, 150],
+                        borderColor: '#00C853',
+                        backgroundColor: 'rgba(0, 200, 83, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 4,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { display: false },
+                        x: { display: true, grid: { display: false }, ticks: { color: 'rgba(255,255,255,0.2)', font: { weight: '800' } } }
+                    }
+                }
+            });
+        }
+
+        function openSymptomLogger() {
+            document.getElementById('modal-logger').classList.remove('hidden');
+        }
+
+        // --- Helpers ---
+        function saveState() {
+            localStorage.setItem('healthify_v2', JSON.stringify(state));
+        }
+
+        function initScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('active');
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.scroll-reveal').forEach(el => observer.observe(el));
+        }
+
+        window.scrollTo(0, 0);
+    </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "HealthifyYou",
+  "description": "An AI-powered health hub featuring workout labs, nutrition matrix, and CycleSync hormonal wellness integration.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
